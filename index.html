@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediPulse Pro // Expanded Clinical Health Directory</title>
+    <!-- Lucide Icons for clean visuals -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-base: #f8fafc;
+            --bg-surface: #ffffff;
+            --border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --brand: #0284c7;
+            --brand-hover: #0369a1;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar Layout */
+        nav {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--brand);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--brand);
+        }
+
+        /* Content Views Framework */
+        .view-section {
+            display: none;
+            max-width: 1200px;
+            width: 90%;
+            margin: 2rem auto;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* UI Cards & Layout Components */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Form Controls */
+        .search-wrapper {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.85rem 1rem 0.85rem 2.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--bg-surface);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            width: 18px;
+        }
+
+        /* Stats & Dynamic Counter Bar */
+        .stats-bar {
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: rgba(2, 132, 199, 0.05);
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px dashed rgba(2, 132, 199, 0.2);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            margin-right: 0.4rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .badge-symptom { background: #fee2e2; color: #991b1b; }
+        .badge-precaution { background: #d1fae5; color: #065f46; }
+
+        /* Checker App UI */
+        .checker-box {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fdfdfd;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            background: var(--bg-surface);
+            user-select: none;
+        }
+
+        .checkbox-label:hover {
+            border-color: var(--brand);
+            background: rgba(2, 132, 199, 0.02);
+        }
+
+        .checkbox-label input:checked + span {
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        .btn {
+            background: var(--brand);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover { background: var(--brand-hover); }
+
+        /* Blog Layout */
+        .blog-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION HEADER -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="switchView('directory')"><i data-lucide="heart-pulse"></i> MediPulse Pro</a>
+            <div class="nav-links">
+                <a id="link-directory" class="active" onclick="switchView('directory')">Disease Directory</a>
+                <a id="link-checker" onclick="switchView('checker')">Symptom Checker</a>
+                <a id="link-blog" onclick="switchView('blog')">Health Tips Blog</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- VIEW 1: DISEASE DIRECTORY & SEARCH -->
+    <section id="view-directory" class="view-section active">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <h1 style="font-size: 2.25rem; font-weight: 800; margin-bottom: 0.5rem;">Clinical Condition Registry</h1>
+            <p style="color: var(--text-secondary)">Instant screening reference directory covering global health diagnostic profiles.</p>
+        </div>
+
+        <div class="search-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="directory-search" class="search-input" placeholder="Search across 50+ diseases or key indicators..." oninput="filterDirectory()">
+        </div>
+
+        <div class="stats-bar" id="directory-counter">
+            Loading total condition indexes...
+        </div>
+
+        <div class="grid" id="directory-grid">
+            <!-- Populated via JavaScript -->
+        </div>
+    </section>
+
+    <!-- VIEW 2: SYMPTOM PREDICTION TOOL -->
+    <section id="view-checker" class="view-section">
+        <div class="card checker-box">
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; color:var(--brand);">
+                <i data-lucide="activity"></i>
+                <h2 style="font-size:1.5rem;">Dynamic Symptom Correlation Engine</h2>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.95rem;">Select your current combination of physiological indicators to compute dynamic probability matches within our data matrix.</p>
+            
+            <div class="checkbox-group" id="checker-symptoms-list">
+                <!-- Checkboxes injected via JavaScript -->
+            </div>
+
+            <button class="btn" onclick="runPrediction()">Execute Matrix Diagnostics</button>
+
+            <div id="checker-result" style="margin-top: 1.5rem; display: none; padding: 1.25rem; border-radius: 8px;">
+                <!-- Result placeholder -->
+            </div>
+            
+            <p style="margin-top:1.5rem; font-size:0.8rem; color:var(--text-secondary);">⚠️ <strong>Clinical Disclaimer:</strong> This engine uses statistical matching algorithms for foundational educational triage. It does not replace professional emergency care or definitive physician diagnosis.</p>
+        </div>
+    </section>
+
+    <!-- VIEW 3: HEALTH TIPS BLOG -->
+    <section id="view-blog" class="view-section">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; font-weight: 800;">Wellness Insights & Lifestyle Matrix</h1>
+            <p style="color: var(--text-secondary)">Daily actionable recommendations verified by medical specialists.</p>
+        </div>
+
+        <div class="grid" id="blog-grid">
+            <!-- Blog posts injected via JavaScript -->
+        </div>
+    </section>
+
+    <!-- CORE LOGIC DATA SCRIPTS -->
+    <script>
+        // High-Capacity 50+ Condition Database
+        const medicalDatabase = [
+            { name: "Influenza (Flu)", desc: "Contagious viral infection targeting upper and lower respiratory tracts.", symptoms: ["Fever", "Cough", "Body Aches", "Fatigue"], precautions: ["Annual Vaccination", "Hand Hygiene", "Targeted Rest"] },
+            { name: "Hypertension", desc: "Chronic state of sustained elevation of cardiovascular arterial pressure boundaries.", symptoms: ["Headache", "Dizziness", "Blurred Vision"], precautions: ["Sodium Limitation", "Regular Exercise", "Stress Mitigation"] },
+            { name: "Type 2 Diabetes", desc: "Metabolic dysfunction featuring insulin tissue resistance and long-term hyperglycemia.", symptoms: ["Excessive Thirst", "Frequent Urination", "Fatigue", "Slow Healing"], precautions: ["Low Glycemic Diet", "Weight Control", "Routine Activity"] },
+            { name: "Migraine", desc: "Complex neurological vascular headache arrays causing high unilateral pulsative pain phases.", symptoms: ["Headache", "Nausea", "Light Sensitivity"], precautions: ["Trigger Log Tracking", "Hydration Maintenance", "Dark Rest Areas"] },
+            { name: "Asthma", desc: "Chronic inflammatory layout causing hypersensitivity of bronchioles and variable airway obstruction.", symptoms: ["Wheezing", "Shortness of Breath", "Cough", "Chest Tightness"], precautions: ["Inhaler Adherence", "Allergen Evasion", "Peak Flow Checks"] },
+            { name: "Gastroesophageal Reflux (GERD)", desc: "Digestive ailment where gastric acid flows retrogressively back into the esophageal passage.", symptoms: ["Heartburn", "Chest Pain", "Difficulty Swallowing"], precautions: ["Avoid Late Meals", "Elevate Bed Head", "Portion Regulation"] },
+            { name: "Common Cold", desc: "Acute viral rhinosinusitis producing localized upper respiratory system congestion.", symptoms: ["Sneeze", "Runny Nose", "Sore Throat", "Congestion"], precautions: ["Hydration Focus", "Vitamin Intake", "Symptomatic Care"] },
+            { name: "Appendicitis", desc: "Acute luminal obstruction leading to rapid secondary localized tissue inflammation of the appendix vermiformis.", symptoms: ["Abdominal Pain", "Nausea", "Fever", "Vomiting"], precautions: ["Immediate ER Evaluation", "Fast / Avoid Intake", "No Heating Pads"] },
+            { name: "Pneumonia", desc: "Infectious consolidation processes of the pulmonary alveolar architecture via pathogens.", symptoms: ["Cough", "Fever", "Shortness of Breath", "Chest Pain"], precautions: ["Pneumococcal Vaccine", "Antibiotic Compliance", "Oxygenation Check"] },
+            { name: "Rheumatoid Arthritis", desc: "Systemic autoimmune phenomenon presenting with target joint capsule chronic erosive inflammation.", symptoms: ["Joint Pain", "Joint Stiffness", "Swelling", "Fatigue"], precautions: ["Anti-inflammatory Plan", "Low-impact Motion", "DMARD Follow-up"] },
+            { name: "Hypothyroidism", desc: "Endocrine tissue underperformance generating systematic metabolic rate stagnation states.", symptoms: ["Weight Gain", "Fatigue", "Cold Intolerance", "Dry Skin"], precautions: ["Thyroxine Adherence", "Routine TSH Panels", "Mineral Balance"] },
+            { name: "Hyperthyroidism", desc: "Excessive operational output of thyroid hormones advancing systemic metabolic acceleration cascades.", symptoms: ["Weight Loss", "Rapid Heartbeat", "Anxiety", "Sweating"], precautions: ["Medication Checkups", "Beta-Blocker Use", "Caloric Sufficiency"] },
+            { name: "Celiac Disease", desc: "Autoimmune enteropathy catalyzed by dietary gluten proteins inducing small intestine microvilli flattening.", symptoms: ["Abdominal Pain", "Diarrhea", "Weight Loss", "Bloating"], precautions: ["Strict Gluten Exclusion", "Cross-Contact Awareness", "Nutrient Tracking"] },
+            { name: "Cholecystitis", desc: "Inflammatory condition of the gallbladder, typically triggered by mechanical cystic duct gallstone blocking.", symptoms: ["Abdominal Pain", "Nausea", "Vomiting", "Fever"], precautions: ["Low-fat Nutrition", "Surgical Evaluation", "Biliary Follow-ups"] },
+            { name: "Chronic Kidney Disease", desc: "Gradual operational decline of internal renal filtering nephron cells over time.", symptoms: ["Fatigue", "Swelling", "Frequent Urination", "Nausea"], precautions: ["BP Target Management", "Protein Boundaries", "Medication Reviews"] },
+            { name: "Anemia", desc: "Reduction in circulating red blood cell mass or functional oxygen-binding hemoglobin volumes.", symptoms: ["Fatigue", "Dizziness", "Pale Skin", "Shortness of Breath"], precautions: ["Iron-Rich Nutrition", "Vitamin C Pairing", "Etiology Diagnosis"] },
+            { name: "Gout", desc: "Metabolic crystalline arthropathy caused by monosodium urate deposit precipitation in peripheral joints.", symptoms: ["Joint Pain", "Swelling", "Redness"], precautions: ["Purine Restriction", "Hydration Boosting", "Urate-lowering Care"] },
+            { name: "Osteoporosis", desc: "Progressive loss of mineral skeletal architectural mass rendering structural microarchitecture brittle.", symptoms: ["Back Pain", "Loss of Height", "Fracture Vulnerability"], precautions: ["Calcium + D3 Upgrades", "Weight Resistance Training", "Fall Prevention Setup"] },
+            { name: "Tuberculosis", desc: "Chronic granulomatous bacterial systemic disease focusing primarily on pulmonary parenchyma zones.", symptoms: ["Cough", "Weight Loss", "Night Sweats", "Fever"], precautions: ["Long-term Antibiotics", "Isolation Controls", "Sputum Assays"] },
+            { name: "Malaria", desc: "Protozoan erythrocyte parasitic infection transmitted via vectors tracking paroxysmal thermal cycles.", symptoms: ["Fever", "Chills", "Headache", "Body Aches"], precautions: ["Vector Control / Nets", "Prophylaxis Medication", "Rapid Diagnostics"] },
+            { name: "Dengue Fever", desc: "Flavivirus mosquito-vectored systemic febrile illness presenting severe musculoskeletal secondary stress traits.", symptoms: ["Fever", "Joint Pain", "Rash", "Headache"], precautions: ["Fluid Replacement", "Avoid NSAIDs (Bleeding Risk)", "Mosquito Protection"] },
+            { name: "Crohn's Disease", desc: "Transmural patchy inflammatory bowel disease capable of involving any gastrointestinal segment.", symptoms: ["Abdominal Pain", "Diarrhea", "Weight Loss", "Fatigue"], precautions: ["Biologic Therapies", "Dietary Trigger Search", "Hydration Defense"] },
+            { name: "Ulcerative Colitis", desc: "Mucosal-limited continuous inflammation restricted to the large colon and rectosigmoid.", symptoms: ["Diarrhea", "Abdominal Pain", "Fatigue", "Weight Loss"], precautions: ["Maintenance Therapy", "Routine Colonoscopy", "Stress Regulation"] },
+            { name: "Psoriasis", desc: "Hyperproliferative autoimmune dermatological event pathway speeding skin cell renewal cycles.", symptoms: ["Skin Scales", "Itching", "Joint Pain"], precautions: ["Topical Emollient Use", "UV Treatment Protocols", "Stress Controls"] },
+            { name: "Eczema (Dermatitis)", desc: "Pruritic epidermal inflammation displaying reactive skin barrier dysfunction patterns.", symptoms: ["Itching", "Dry Skin", "Redness", "Skin Scales"], precautions: ["Barrier Moisturizers", "Avoid Harsh Soaps", "Allergen Minimization"] },
+            { name: "Anxiety Disorder", desc: "Persistent, maladaptive central nervous system hyper-vigilance not linked to immediate hazard.", symptoms: ["Anxiety", "Rapid Heartbeat", "Fatigue", "Insomnia"], precautions: ["Cognitive Therapy", "Mindfulness Routines", "Caffeine Moderation"] },
+            { name: "Major Depression", desc: "Persistent affective low state with widespread down-regulation of neuro-monoamine transfer networks.", symptoms: ["Fatigue", "Insomnia", "Weight Loss", "Brain Fog"], precautions: ["Clinical Support Networks", "Exercise Integration", "Sleep Hygenic Setup"] },
+            { name: "Alzheimer's Disease", desc: "Neurodegenerative structural path involving cortical amyloid plaque layering and tau neurofibrillary tangling.", symptoms: ["Memory Loss", "Confusion", "Brain Fog"], precautions: ["Cognitive Exercises", "Strict Safety Support", "Cardio Health Controls"] },
+            { name: "Parkinson's Disease", desc: "Basal ganglia dopaminergic pathway degeneration affecting subcortical neuromuscular command loops.", symptoms: ["Tremor", "Joint Stiffness", "Dizziness", "Slow Movement"], precautions: ["Dopaminergic Therapy", "Physical Balance Work", "Home Adaptation Plans"] },
+            { name: "Multiple Sclerosis", desc: "Central nervous system autoimmune demyelination producing scattered neural transmission signal lag errors.", symptoms: ["Numbness", "Fatigue", "Dizziness", "Blurred Vision"], precautions: ["Temperature Regulation", "Physical Rehab Tracks", "Modulatory Therapy"] },
+            { name: "Lyme Disease", desc: "Systemic tick-borne spirochete multi-stage bacterial layout featuring specific expanding skin lesions.", symptoms: ["Rash", "Fever", "Joint Pain", "Fatigue"], precautions: ["Tick Checks", "Insect Repellent", "Early Antibiotic Phase"] },
+            { name: "Glandular Fever (Mono)", desc: "Epstein-Barr virus manifestation provoking persistent reticuloendothelial proliferation markers.", symptoms: ["Sore Throat", "Fever", "Fatigue", "Swelling"], precautions: ["Avoid Impact Sports (Spleen)", "Bed Rest Priority", "Hydration Focus"] },
+            { name: "Hepatitis A", desc: "Acute enteric enterovirus liver swelling tracked primarily through contaminated water pathways.", symptoms: ["Jaundice", "Nausea", "Abdominal Pain", "Fatigue"], precautions: ["Vaccination", "Sanitary Food Prep", "Alcohol Absholding"] },
+            { name: "Hepatitis B", desc: "Parenterally transmitted serum virus causing acute or lifelong necroinflammatory hepatic conditions.", symptoms: ["Fatigue", "Jaundice", "Abdominal Pain", "Nausea"], precautions: ["Vaccine Shielding", "Safe Medical Practice", "Antiviral Tracking"] },
+            { name: "Hepatitis C", desc: "Blood-borne viral adaptation causing covert chronic structural liver architecture fibrotic changes.", symptoms: ["Fatigue", "Nausea", "Brain Fog", "Jaundice"], precautions: ["DAA Therapy Course", "Harm Reduction Steps", "Liver Panel Audits"] },
+            { name: "Peptic Ulcer Disease", desc: "Defects in gastric or duodenal mucosa caused by acid activity or structural infections.", symptoms: ["Heartburn", "Abdominal Pain", "Nausea", "Bloating"], precautions: ["Eradicate H. pylori", "Avoid NSAIDs", "Acid Suppressants"] },
+            { name: "Irritable Bowel Syndrome", desc: "Functional brain-gut axis dysregulation producing altered intestinal motility settings.", symptoms: ["Abdominal Pain", "Bloating", "Diarrhea", "Congestion"], precautions: ["FODMAP Diet Evaluation", "Fiber Profiling", "Stress Controls"] },
+            { name: "Pancreatitis", desc: "Autodigestive enzymatic destructive activation cascade inside internal pancreatic tissue zones.", symptoms: ["Abdominal Pain", "Nausea", "Vomiting", "Rapid Heartbeat"], precautions: ["NPO Rest Protocol", "Zero Alcohol Use", "Low-lipid Profile"] },
+            { name: "Kidney Stones", desc: "Crystalline precipitates forming inside urinary collector architectures creating severe ureteric spasms.", symptoms: ["Severe Back Pain", "Frequent Urination", "Nausea", "Vomiting"], precautions: ["High Fluid Flux", "Dietary Oxalate Balance", "Metabolic Profiling"] },
+            { name: "Urinary Tract Infection", desc: "Bacterial colonization and proliferative ascent upward from lower urethral passages.", symptoms: ["Frequent Urination", "Burning Urination", "Abdominal Pain"], precautions: ["Hydration Flushes", "Prompt Post-coital Voiding", "Antibiotic Precision"] },
+            { name: "Sinusitis", desc: "Paranasal cavity lining inflammation leading to mucus clearing path blockades.", symptoms: ["Congestion", "Headache", "Cough", "Runny Nose"], precautions: ["Saline Irrigation", "Steam Humidification", "Decongestant Limits"] },
+            { name: "Bronchitis", desc: "Tracheobronchial membrane inflammation commonly emerging secondary to standard winter viral profiles.", symptoms: ["Cough", "Fatigue", "Shortness of Breath", "Chest Tightness"], precautions: ["Avoid Tobacco Smoke", "Symptom Hydration", "Mucolytic Intake"] },
+            { name: "Otitis Media", desc: "Eustachian tube operational block causing exudative middle ear fluid buildup pressure profiles.", symptoms: ["Ear Pain", "Fever", "Hearing Diminution"], precautions: ["Manage Congestion", "Avoid Secondary Smoke", "Otoscopic Evaluation"] },
+            { name: "Conjunctivitis (Pink Eye)", desc: "Inflammatory vascular dilation of the clear outer ocular conjunctival layer.", symptoms: ["Eye Redness", "Eye Discharge", "Itching"], precautions: ["Strict Hand Separation", "Avoid Lens Reuse", "Separate Linen Use"] },
+            { name: "Vertigo (BPPV)", desc: "Otoconial particle dislocation within the vestibular inner ear semicircular canal fluid pathways.", symptoms: ["Dizziness", "Nausea", "Blurred Vision"], precautions: ["Epley Maneuver Steps", "Deliberate Movement Shifts", "Fall Risk Clearance"] },
+            { name: "Angina Pectoris", desc: "Transient myocardial ischemia arising from supply-demand imbalances in coronary vascular arrays.", symptoms: ["Chest Pain", "Shortness of Breath", "Fatigue", "Nausea"], precautions: ["Nitroglycerin Access", "Cardio Monitoring", "Lipid Optimization"] },
+            { name: "Chronic Fatigue Syndrome", desc: "Complex multisystem disabling status tracking profound fatigue states non-responsive to conventional rest.", symptoms: ["Fatigue", "Brain Fog", "Joint Pain", "Insomnia"], precautions: ["Pacing Activity Energy", "Sleep Stabilization", "Gentle Conditioning"] },
+            { name: "Fibromyalgia", desc: "Central nervous system nociceptive volume sensory amplification producing widespread myofascial aches.", symptoms: ["Body Aches", "Fatigue", "Insomnia", "Brain Fog"], precautions: ["Low-dose Neuro-modulators", "Hydrotherapy Tracks", "Regular Sleep Rhythm"] },
+            { name: "Shingles (Herpes Zoster)", desc: "Reactivation phase of latent varicella-zoster virus resting inside spinal neural ganglion structures.", symptoms: ["Rash", "Burning Pain", "Fever", "Headache"], precautions: ["Zoster Vaccination", "Early Antiviral Use", "Lesion Isolation Care"] },
+            { name: "Scoliosis", desc: "Lateral structural deviations of the spinal line plane exceeding critical diagnostic angles.", symptoms: ["Back Pain", "Asymmetric Posture"], precautions: ["Core Muscle Bridging", "Orthotic Adjustments", "Radiographic Follow-ups"] },
+            { name: "Sleep Apnea", desc: "Intermittent nocturnal upper pharyngeal airway structural collapsibility causing brief desaturations.", symptoms: ["Insomnia", "Fatigue", "Headache", "Brain Fog"], precautions: ["CPAP Appliance Usage", "Weight Mitigation Profiles", "Lateral Sleep Position"] }
+        ];
+
+        const blogDatabase = [
+            { title: "Optimizing Cardiovascular Health Naturally", excerpt: "Three structured modifications to daily nutritional patterns that lower operational arterial tension scales directly.", image: "https://images.unsplash.com/photo-1505576399279-565b52d4ac71?w=500&auto=format&fit=crop&q=60", readTime: "4 min read" },
+            { title: "The Architecture of Restorative Sleep", excerpt: "How circadian rhythm alignment influences biological cell repair cycles and cognitive performance profiles.", image: "https://cdn.shopify.com/s/files/1/0344/5689/5623/files/image6_d20f05e6-4111-46d6-96eb-77b3f85d1be6_600x600.jpg?v=1723468927", readTime: "5 min read" },
+            { title: "Microbiome Balance & System Immunity", excerpt: "Exploring the direct neurological and immunological links governed by intestinal flora populations.", image: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=500&auto=format&fit=crop&q=60", readTime: "6 min read" }
+        ];
+
+        // Global State & View Router
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            document.getElementById(`link-${viewId}`).classList.add('active');
+        }
+
+        // View Render: Disease Directory
+        function renderDirectory(data) {
+            const grid = document.getElementById('directory-grid');
+            const counter = document.getElementById('directory-counter');
+            
+            counter.innerHTML = `Showing <strong>${data.length}</strong> of <strong>${medicalDatabase.length}</strong> cataloged medical profiles`;
+            
+            if(data.length === 0) {
+                grid.innerHTML = `<div class="card" style="grid-column: 1/-1; text-align: center; color: var(--text-secondary);">No medical condition profiles match your search criteria.</div>`;
+                return;
+            }
+
+            grid.innerHTML = data.map(item => `
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:0.5rem; color:var(--brand);">${item.name}</h3>
+                        <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1rem; line-height:1.4;">${item.desc}</p>
+                    </div>
+                    <div>
+                        <div style="margin-bottom:0.5rem;">
+                            <strong style="display:block; font-size:0.75rem; text-transform:uppercase; color:var(--text-secondary); margin-bottom:0.25rem;">Diagnostic Signs:</strong>
+                            ${item.symptoms.map(s => `<span class="badge badge-symptom">${s}</span>`).join('')}
+                        </div>
+                        <div style="margin-top:0.5rem;">
+                            <strong style="display:block; font-size:0.75rem; text-transform:uppercase; color:var(--text-secondary); margin-bottom:0.25rem;">Prevention Protocols:</strong>
+                            ${item.precautions.map(p => `<span class="badge badge-precaution">${p}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterDirectory() {
+            const query = document.getElementById('directory-search').value.toLowerCase().trim();
+            if(!query) {
+                renderDirectory(medicalDatabase);
+                return;
+            }
+            const filtered = medicalDatabase.filter(item => 
+                item.name.toLowerCase().includes(query) || 
+                item.desc.toLowerCase().includes(query) ||
+                item.symptoms.some(s => s.toLowerCase().includes(query))
+            );
+            renderDirectory(filtered);
+        }
+
+        // View Render: Checker Module (Auto-indexes symptoms dynamically from database)
+        function initChecker() {
+            const uniqueSymptoms = [...new Set(medicalDatabase.flatMap(item => item.symptoms))].sort();
+            const container = document.getElementById('checker-symptoms-list');
+            container.innerHTML = uniqueSymptoms.map(sym => `
+                <label class="checkbox-label">
+                    <input type="checkbox" value="${sym}" class="symptom-checkbox">
+                    <span style="font-size:0.88rem; font-weight:500;">${sym}</span>
+                </label>
+            `).join('');
+        }
+
+        function runPrediction() {
+            const checkedBoxes = document.querySelectorAll('.symptom-checkbox:checked');
+            const selectedSymptoms = Array.from(checkedBoxes).map(cb => cb.value);
+            const resultBox = document.getElementById('checker-result');
+
+            if(selectedSymptoms.length === 0) {
+                resultBox.style.display = 'block';
+                resultBox.style.background = '#fef3c7';
+                resultBox.style.color = '#92400e';
+                resultBox.style.border = '1px solid #fde68a';
+                resultBox.innerHTML = "<strong>Notification:</strong> Please select at least one physiological symptom indicator checkmark above to run diagnostic cross-reference passes.";
+                return;
+            }
+
+            let matches = [];
+            medicalDatabase.forEach(disease => {
+                const intersection = disease.symptoms.filter(s => selectedSymptoms.includes(s));
+                if(intersection.length > 0) {
+                    // Score calculation based on weight matches vs total profile footprint
+                    const matchPercentage = ((intersection.length / disease.symptoms.length) * 100).toFixed(0);
+                    matches.push({ name: disease.name, percentage: parseInt(matchPercentage), precautions: disease.precautions, count: intersection.length });
+                }
+            });
+
+            // Sort by matched count and percentage descending
+            matches.sort((a,b) => b.count - a.count || b.percentage - a.percentage);
+
+            resultBox.style.display = 'block';
+            resultBox.style.background = '#f0fdf4';
+            resultBox.style.color = '#166534';
+            resultBox.style.border = '1px solid #bbf7d0';
+
+            if(matches.length === 0) {
+                resultBox.innerHTML = "<strong>Result Output:</strong> No explicit profile correlations mapped within localized database arrays.";
+            } else {
+                // Slice top 5 matches to keep display focused
+                const topMatches = matches.slice(0, 5);
+                let htmlOut = `<h3 style="margin-bottom:0.75rem; font-size:1.1rem; border-bottom:1px solid #bbf7d0; padding-bottom:0.25rem;">Top Statistical Mapped Correlations:</h3>`;
+                topMatches.forEach(m => {
+                    htmlOut += `
+                        <div style="margin-bottom:0.75rem; padding-bottom:0.5rem; border-bottom:1px solid rgba(0,0,0,0.04);">
+                            <div style="display:flex; justify-content:space-between; font-weight:700;">
+                                <span>${m.name}</span>
+                                <span style="color:var(--brand); font-family:monospace;">Profile Match Score: ${m.percentage}%</span>
+                            </div>
+                            <span style="font-size:0.85rem; color:var(--text-secondary); display:block; margin-top:0.25rem;"><strong>Actionable Directives:</strong> ${m.precautions.join(' // ')}</span>
+                        </div>
+                    `;
+                });
+                resultBox.innerHTML = htmlOut;
+            }
+        }
+
+        // View Render: Blog Module
+        function renderBlog() {
+            const grid = document.getElementById('blog-grid');
+            grid.innerHTML = blogDatabase.map(post => `
+                <div class="card blog-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <img src="${post.image}" alt="Health Image">
+                        <span style="font-size:0.8rem; color:var(--brand); font-weight:700; text-transform:uppercase;">${post.readTime}</span>
+                        <h3 style="font-size:1.2rem; font-weight:700; margin:0.25rem 0 0.5rem 0; line-height:1.3;">${post.title}</h3>
+                        <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.4; margin-bottom:1rem;">${post.excerpt}</p>
+                    </div>
+                    <a style="color:var(--brand); font-weight:600; font-size:0.9rem; text-decoration:none; cursor:pointer;">Read Article Summary →</a>
+                </div>
+            `).join('');
+        }
+
+        // Initialize Core Engine on DOM Load Context
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderDirectory(medicalDatabase);
+            initChecker();
+            renderBlog();
+        });
+    </script>
+</body>
+</html>
